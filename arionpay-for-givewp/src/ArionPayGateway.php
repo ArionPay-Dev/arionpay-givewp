@@ -144,7 +144,9 @@ class ArionPayGateway extends PaymentGateway {
 			Plugin::log( 'Webhook refused: ' . $e->getMessage() );
 			$this->respond( 401, array( 'error' => 'invalid_signature' ) );
 		}
-		if ( \ArionPay\Webhook::isTestEvent( $event ) ) {
+		// "Send test webhook" events (ids evt_test_... and inv_test_...) never touch a donation. Not the top-level "test"
+		// flag: since ArionPay 2.0.78 real events of test invoices carry it too, and in test mode those still complete it.
+		if ( 0 === strpos( (string) $event['id'], 'evt_test_' ) || 0 === strpos( (string) ( isset( $event['data']['invoice']['id'] ) ? $event['data']['invoice']['id'] : '' ), 'inv_test_' ) ) {
 			$this->respond( 200, array( 'received' => true, 'test_event' => true ) );
 		}
 		if ( ! in_array( $event['type'], \ArionPay\Webhook::EVENT_TYPES, true ) ) {
@@ -193,6 +195,12 @@ class ArionPayGateway extends PaymentGateway {
 
 		switch ( $event['type'] ) {
 			case 'invoice.paid':
+				if ( ! empty( $remote['test'] ) && ! give_is_test_mode() ) {
+					// Anyone can pay a test invoice with pretend money on its checkout page: in live mode it never
+					// completes a donation, even one made while the site was still in test mode.
+					$this->note( $id, $this->text( 'ArionPay invoice {id} is a TEST invoice (paid with pretend money, no real payment). This site is now in live mode, so the donation was NOT completed.', $remote ) );
+					break;
+				}
 				$this->on_paid( $donation, $remote, $complete );
 				break;
 			case 'invoice.pending':

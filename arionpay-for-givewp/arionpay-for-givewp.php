@@ -3,7 +3,7 @@
  * Plugin Name:       ArionPay for GiveWP
  * Plugin URI:        https://arionpay.com
  * Description:       Accept crypto donations (Bitcoin, USDT, Litecoin, Ethereum, TRON and more) in GiveWP. The money goes straight to your own wallet.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            ArionPay
@@ -15,7 +15,7 @@ namespace ArionPay\GiveWP;
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ARIONPAY_GIVEWP_VERSION', '1.0.0' );
+define( 'ARIONPAY_GIVEWP_VERSION', '1.0.1' );
 define( 'ARIONPAY_GIVEWP_FILE', __FILE__ );
 
 if ( ! class_exists( '\ArionPay\Client', true ) ) {
